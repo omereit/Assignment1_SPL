@@ -39,6 +39,7 @@ public:
      * Is the default destructor sufficient here?
      */
     ~PointerWrapper(){
+        //check0.0
         delete ptr;
     }
 
