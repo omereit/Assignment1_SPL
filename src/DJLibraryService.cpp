@@ -9,14 +9,93 @@
 
 DJLibraryService::DJLibraryService(const Playlist& playlist) 
     : playlist(playlist), library() {}
+
+
+
+//Eitan DTOR
+DJLibraryService::~DJLibraryService() {
+
+    // Iterate over all the original tracks owned by the library
+    for (AudioTrack* track : library) {
+        // Delete the dynamically allocated track
+        // This also calls the appropriate derived destructor (MP3Track/WAVTrack)
+        delete track;
+    }
+
+    // Clear the vector after deleting all its tracks
+    // This removes the stored pointer values from the vector
+    library.clear();
+}
+
+
+
 /**
  * @brief Load a playlist from track indices referencing the library
  * @param library_tracks Vector of track info from config
  */
 void DJLibraryService::buildLibrary(const std::vector<SessionConfig::TrackInfo>& library_tracks) {
-    //Todo: Implement buildLibrary method
-    std::cout << "TODO: Implement DJLibraryService::buildLibrary method\n"<< library_tracks.size() << " tracks to be loaded into library.\n";
+   
+    //Eitan
+   
+    // Iterate over all the tracks received from the configuration file
+    for (size_t i = 0; i < library_tracks.size(); ++i) {
+
+        // Get a reference to the current track's information
+        // Using a reference avoids copying the TrackInfo object
+        const SessionConfig::TrackInfo& info = library_tracks[i];
+
+        // Create an empty PointerWrapper that will temporarily own the new track
+        PointerWrapper<AudioTrack> track;
+
+        // Check whether the current track is an MP3
+        if (info.type == "MP3") {
+
+            // Create an MP3Track using the information from the configuration
+            // reset() transfers ownership of the newly created object to the wrapper
+            track.reset(new MP3Track(
+                info.title,
+                info.artists,
+                info.duration_seconds,
+                info.bpm,
+                info.extra_param1,       // MP3 bitrate
+                info.extra_param2 != 0   // Convert ID3 tag value to bool
+            ));
+        }
+        // Check whether the current track is a WAV
+        else if (info.type == "WAV") {
+
+            // Create a WAVTrack using the information from the configuration
+            track.reset(new WAVTrack(
+                info.title,
+                info.artists,
+                info.duration_seconds,
+                info.bpm,
+                info.extra_param1,  // WAV sample rate
+                info.extra_param2   // WAV bit depth
+            ));
+        }
+
+        // Handle unsupported audio formats
+        else {
+            std::cerr << "[WARNING] Unsupported track format: "
+                      << info.type << std::endl;
+            continue;
+        }
+
+        // Add the raw pointer to the library vector
+        // The PointerWrapper still owns the object at this point
+        library.push_back(track.get());
+
+        // Transfer ownership from PointerWrapper to the library vector
+        // The wrapper becomes empty and will no longer delete the track
+        track.release();
+    }
+
+    // Print the total number of successfully loaded tracks
+    std::cout << "[INFO] Track library built: "
+              << library.size() << " tracks loaded" << std::endl;
 }
+    
 
 /**
  * @brief Display the current state of the DJ library playlist

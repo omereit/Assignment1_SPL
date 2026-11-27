@@ -18,7 +18,42 @@ AudioTrack* LRUCache::get(const std::string& track_id) {
  * TODO: Implement the put() method for LRUCache
  */
 bool LRUCache::put(PointerWrapper<AudioTrack> track) {
-    return false; // Placeholder
+    //Eitan
+    // 1. Check if the pointer is empty
+    if (!track) {
+        return false;
+    }
+
+    // 2. Check if the track already exists in the cache
+    size_t index = findSlot(track->get_title());
+
+    if (index != max_size) {
+        // Cache HIT: update the access timestamp
+        slots[index].access(++access_counter);
+        return false;
+    }
+
+    // 3. Check if the cache is full
+    bool evicted = false;
+
+    if (isFull()) {
+        evicted = evictLRU();
+    }
+
+    // 4. Find an empty slot
+    index = findEmptySlot();
+
+    if (index == max_size) {
+        return evicted;
+    }
+
+    // 5. Transfer ownership into the cache
+    slots[index].store(std::move(track), ++access_counter);
+
+    // 6. Return whether eviction occurred
+    return evicted;
+
+    //end
 }
 
 bool LRUCache::evictLRU() {
@@ -64,7 +99,23 @@ size_t LRUCache::findSlot(const std::string& track_id) const {
  * TODO: Implement the findLRUSlot() method for LRUCache
  */
 size_t LRUCache::findLRUSlot() const {
-    return 0; // Placeholder
+
+    //Eitan 
+    size_t index = max_size;
+
+    for (size_t i = 0; i < slots.size(); i++) {
+        if (slots[i].isOccupied()) {
+            if(index == max_size){
+                index = i;}
+            else if(slots[i].getLastAccessTime() < slots[index].getLastAccessTime()){
+                index = i;
+            }
+
+        }  
+    }
+
+    return index;
+    //end
 }
 
 size_t LRUCache::findEmptySlot() const {
