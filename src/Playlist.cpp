@@ -2,6 +2,10 @@
 #include "AudioTrack.h"
 #include <iostream>
 #include <algorithm>
+#include <utility>
+#include "PointerWrapper.h"
+#include <stdexcept>
+
 Playlist::Playlist(const std::string& name) 
     : head(nullptr), playlist_name(name), track_count(0) {
     std::cout << "Created playlist: " << name << std::endl;
@@ -145,4 +149,133 @@ std::vector<AudioTrack*> Playlist::getTracks() const {
         current = current->next;
     }
     return tracks;
+}
+
+
+//Move assignment operator for loadPlaylistFromIndices function (phase 4)
+Playlist& Playlist::operator=(Playlist&& other) noexcept {
+
+    // 1. Handle self-assignment
+    // Prevent deleting our own resources if both objects are identical
+    if (this == &other) {
+        return *this;
+    }
+
+    // 2. Delete all existing nodes and tracks owned by this Playlist
+    PlaylistNode* current = head;
+
+    while (current != nullptr) {
+
+        // Save the next node before deleting the current one
+        PlaylistNode* next = current->next;
+
+        // Delete the AudioTrack owned by this node
+        delete current->track;
+
+        // Delete the current linked-list node
+        delete current;
+
+        // Move to the next node
+        current = next;
+    }
+
+    // 3. Transfer ownership of the linked list from other
+    head = other.head;
+
+    // 4. Move the playlist name
+    playlist_name = std::move(other.playlist_name);
+
+    // 5. Transfer the number of tracks
+    track_count = other.track_count;
+
+    // 6. Reset the source Playlist
+    // It must no longer point to resources that we now own
+    other.head = nullptr;
+    other.track_count = 0;
+    other.playlist_name.clear();
+
+    // Return the current Playlist to support chained assignments
+    return *this;
+}
+
+
+
+//Eitan Copy Constructor - DEEPCOPY
+Playlist::Playlist(const Playlist& other)
+    : head(nullptr),
+      playlist_name(other.playlist_name),
+      track_count(0)
+{
+    // Keep track of the last node so we can preserve the original order
+    PlaylistNode* tail = nullptr;
+
+    try {
+        // Iterate over all nodes in the original Playlist
+        PlaylistNode* current = other.head;
+
+        while (current != nullptr) {
+
+            // Create an independent clone of the current track
+            PointerWrapper<AudioTrack> cloned_track =
+                current->track->clone();
+
+            // Make sure cloning succeeded
+            if (!cloned_track) {
+                throw std::runtime_error(
+                    "Failed to clone track while copying Playlist");
+            }
+
+            // Create a new node containing the cloned track
+            // The PointerWrapper still owns the track at this point
+            PlaylistNode* new_node =
+                new PlaylistNode(cloned_track.get());
+
+            // Transfer ownership of the cloned track to the new node
+            cloned_track.release();
+
+            // Add the new node to the end of the copied linked list
+            // This preserves the original Playlist order
+            if (head == nullptr) {
+                head = new_node;
+            }
+            else {
+                tail->next = new_node;
+            }
+
+            // Update tail to point to the newly created node
+            tail = new_node;
+
+            // Update the number of tracks in the copied Playlist
+            ++track_count;
+
+            // Move to the next node in the original Playlist
+            current = current->next;
+        }
+    }
+    catch (...) {
+
+        // If copying fails, clean up all nodes already created
+        PlaylistNode* current = head;
+
+        while (current != nullptr) {
+
+            // Save the next node before deleting the current one
+            PlaylistNode* next = current->next;
+
+            // Delete the cloned track owned by this node
+            delete current->track;
+
+            // Delete the node itself
+            delete current;
+
+            current = next;
+        }
+
+        // Reset the partially constructed Playlist
+        head = nullptr;
+        track_count = 0;
+
+        // Propagate the original exception
+        throw;
+    }
 }

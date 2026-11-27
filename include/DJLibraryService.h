@@ -29,7 +29,6 @@ public:
      * @param track_indices Vector of 1-based track indices referencing the library
      */
     void loadPlaylistFromIndices(const std::string& playlist_name, const std::vector<int>& track_indices);
-
     // Returns a reference to the loaded playlist
     Playlist& getPlaylist();
 

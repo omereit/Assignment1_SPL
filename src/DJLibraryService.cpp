@@ -5,10 +5,11 @@
 #include <iostream>
 #include <memory>
 #include <filesystem>
+#include <utility>
 
 
 DJLibraryService::DJLibraryService(const Playlist& playlist) 
-    : playlist(playlist), library() {}
+    : playlist(playlist), library() {} 
 
 
 
@@ -130,24 +131,61 @@ Playlist& DJLibraryService::getPlaylist() {
  * TODO: Implement findTrack method
  * 
  * HINT: Leverage Playlist's find_track method
- */
-AudioTrack* DJLibraryService::findTrack(const std::string& track_title) {
-    // Your implementation here
-    return nullptr; // Placeholder
+ * 
+ */ 
+//Eyal - we send it to "find_track" and it return the pointer to the song
+ AudioTrack* DJLibraryService::findTrack(const std::string& track_title) {
+    return playlist.find_track(track_title); 
 }
 
-void DJLibraryService::loadPlaylistFromIndices(const std::string& playlist_name, 
-                                               const std::vector<int>& track_indices) {
-    // Your implementation here
-    // For now, add a placeholder to fix the linker error
-    (void)playlist_name;  // Suppress unused parameter warning
-    (void)track_indices;  // Suppress unused parameter warning
+void DJLibraryService::loadPlaylistFromIndices(const std::string& playlist_name, const std::vector<int>& track_indices) {
+
+    Playlist newplaylist(playlist_name);
+    std::cout << "[INFO] Loading playlist: " << playlist_name << std::endl;
+
+    for(size_t i = track_indices.size() ; i > 0; i--){
+        int index = track_indices[i - 1];
+        if(index <= 0 || static_cast<size_t>(index) > library.size()){
+            std::cout << "[WARNING] Invalid track index: " << index << std::endl;
+        }
+        else{
+            AudioTrack* original_track = library[index - 1];
+            PointerWrapper<AudioTrack> cloned_track = original_track->clone();
+
+            if (!cloned_track) {
+                std::cerr << "[ERROR] Track: \"" << original_track->get_title() << "\" failed to clone" << std::endl;
+            }
+            else{
+                cloned_track->load();
+                cloned_track->analyze_beatgrid();
+
+                newplaylist.add_track(cloned_track.get());
+                cloned_track.release();
+            }
+        }
+    }
+
+    std::cout << "[INFO] Playlist loaded: "
+          << playlist_name << " ("
+          << newplaylist.get_track_count()
+          << " tracks)" << std::endl;
+
+    playlist = std::move(newplaylist);
+                      
 }
+
 /**
  * TODO: Implement getTrackTitles method
  * @return Vector of track titles in the playlist
- */
-std::vector<std::string> DJLibraryService::getTrackTitles() const {
-    // Your implementation here
-    return std::vector<std::string>(); // Placeholder
+ * 
+ */ //Eyal - we creating new array and push in all the names of the songs in the playlist
+
+ std::vector<std::string> DJLibraryService::getTrackTitles() const {
+    std::vector<std::string> fin;
+    std::vector<AudioTrack*> tracks = playlist.getTracks();
+    for (size_t i = 0 ; i < tracks.size() ; i++){
+        AudioTrack* a = tracks[i];
+        fin.push_back(a->get_title());
+    }
+    return fin; // Placeholder
 }

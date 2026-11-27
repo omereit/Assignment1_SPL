@@ -86,6 +86,14 @@ public:
      */
     std::vector<AudioTrack*> getTracks() const;
 
+    //Move assignment operator for loadPlaylistFromIndices function (phase 4)
+    Playlist& operator=(Playlist&& other) noexcept;
+
+    // Deep copy constructor
+    Playlist(const Playlist& other);
+
+    // Prevent unsafe shallow copy assignment
+    Playlist& operator=(const Playlist& other) = delete;
 };
 
 
