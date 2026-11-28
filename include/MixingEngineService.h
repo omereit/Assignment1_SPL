@@ -3,6 +3,7 @@
 
 #include "AudioTrack.h"
 #include <string>
+#include "PointerWrapper.h"
 
 // Service responsible for deck operations and track analysis
 // Phase 4 binding:
@@ -60,6 +61,12 @@ public:
         bpm_tolerance = tolerance;
     }
 
+    //Eitan - Prevent shallow copying of the deck pointers
+    MixingEngineService(const MixingEngineService& other) = delete;
+    MixingEngineService& operator=(const MixingEngineService& other) = delete;
+
 };
 
 #endif // MIXINGENGINESERVICE_H
+
+
