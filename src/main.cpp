@@ -163,12 +163,15 @@ int main(int argc, char* argv[]) {
      * - If "-I" is provided as the first argument, run interactive DJ software
      * - If "-A" is provided as the second argument, enable play_all mode
      */
-    bool run_software = true;
+    bool run_software = false;
     bool play_all = false;
     if (argc > 1 && std::string(argv[1]) == "-I") {
         run_software = true;
     }
-
+    if(argc > 1 && std::string(argv[1]) == "-A"){
+        run_software = true;
+        play_all = true;
+    }
     if (argc > 2 && std::string(argv[2]) == "-A") {
         play_all = true;
     }
