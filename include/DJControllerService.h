@@ -20,6 +20,11 @@ public:
     // Contract: Ensure a track is present in cache by key (full playlist line)
     // Input: A reference to an AudioTrack.
     // Output: An integer indicating the result: 1 for HIT, 0 for MISS without eviction, -1 for MISS with eviction.
+    // Output:
+//  1: Cache HIT
+//  0: Cache MISS without eviction
+// -1: Cache MISS with eviction
+// -2: Clone failure
     int loadTrackToCache(AudioTrack& track);
 
 

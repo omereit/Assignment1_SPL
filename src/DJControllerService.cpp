@@ -26,7 +26,7 @@ int DJControllerService::loadTrackToCache(AudioTrack& track) {
     if (!cloned_track) {
         std::cerr << "[ERROR] Track: \"" << track.get_title()
                   << "\" failed to clone" << std::endl;
-        return 0;
+        return -2;
     }
 
     // 4. Prepare the cloned track

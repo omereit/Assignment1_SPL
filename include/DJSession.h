@@ -80,6 +80,11 @@ public:
      * Contract: Demand-load a track into the controller cache.
      * - Input: The name of the track to load.
      * - Output: An integer indicating a HIT (1) or MISS (0).
+ * Return Values:
+ *  1: Cache HIT
+ *  0: Cache MISS or track not found in library
+ * -1: Cache MISS with eviction
+ * -2: Clone failure
      */
     int load_track_to_controller(const std::string& track_name);
 
@@ -88,6 +93,7 @@ public:
      * - Input: track title (or key).
      * - Output: true on success; false if not found in cache or clone fails
      */
+    //clone failure is -2
     bool load_track_to_mixer_deck(const std::string& track_title);
 
     /**

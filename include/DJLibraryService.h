@@ -49,6 +49,10 @@ public:
      */
     std::vector<std::string> getTrackTitles() const;
 
+    // Eitan - Prevent shallow copying of owned library tracks
+    DJLibraryService(const DJLibraryService& other) = delete;
+    DJLibraryService& operator=(const DJLibraryService& other) = delete;
+
 private:
     Playlist playlist;
     std::vector<AudioTrack*> library;  // Library of all tracks (owned)
