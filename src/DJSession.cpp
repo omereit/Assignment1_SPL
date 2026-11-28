@@ -72,8 +72,31 @@ bool DJSession::load_playlist(const std::string& playlist_name)  {
 
  */
 int DJSession::load_track_to_controller(const std::string& track_name) {
-    // Your implementation here
-    return 0; // Placeholder
+    //save the pointer to the song
+    AudioTrack* track = library_service.findTrack(track_name);
+    //check not nullptr
+    if(track == nullptr){
+        std::cout << track_name << " hasn't been found" << std::endl;
+        stats.errors ++;
+        return 0;
+    }
+    //save the result of the func
+    int result = controller_service.loadTrackToCache((*track));
+
+    //for every outcome...
+    if (result == 1){
+        stats.cache_hits ++;
+    }
+    else if (result == 0){
+        stats.cache_misses ++;
+    }
+    else if (result == -1){
+        stats.cache_evictions ++;
+        stats.cache_misses ++;
+    }
+    //add one try no matter what and return the value of func
+    stats.tracks_processed++;
+    return result;
 }
 
 /**
@@ -84,8 +107,28 @@ int DJSession::load_track_to_controller(const std::string& track_name) {
  */
 bool DJSession::load_track_to_mixer_deck(const std::string& track_title) {
     std::cout << "[System] Delegating track transfer to MixingEngineService for: " << track_title << std::endl;
-    // your implementation here
-    return false; // Placeholder
+    // load the pointer 
+    AudioTrack* track = controller_service.getTrackFromCache(track_title);
+    //check not nullptr
+    if(track == nullptr){
+        std::cout << track_title << " hasn't been found" << std::endl;
+        stats.errors ++;
+        return false ;
+    }
+    //send it to decks
+    int t = mixing_service.loadTrackToDeck(*track);
+    //options...
+    if (t == -1){
+         stats.errors ++ ;  
+        return false;
+    }
+    else if (t == 1){
+        stats.deck_loads_b ++; 
+    }
+    else if (t == 0){
+        stats.deck_loads_a ++; 
+    }
+    return true ;
 }
 
 /**

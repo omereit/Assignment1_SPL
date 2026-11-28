@@ -1,7 +1,7 @@
 #include "MixingEngineService.h"
 #include <iostream>
 #include <memory>
-
+#include <cstdlib>
 
 /**
  * TODO: Implement MixingEngineService constructor
@@ -144,16 +144,32 @@ void MixingEngineService::displayDeckStatus() const {
  * 
  * @param track: Track to check for mixing compatibility
  * @return: true if BPM difference <= tolerance, false otherwise
- */
+ */ // EYAL - can mix tracks
 bool MixingEngineService::can_mix_tracks(const PointerWrapper<AudioTrack>& track) const {
-    // Your implementation here
-    return false; // Placeholder
+    // check both not nullptr
+    if (decks[active_deck] != nullptr && track){
+        //get both bpm
+        int a = track->get_bpm();
+        int b = decks[active_deck]->get_bpm();
+        //caculate the diffrence
+        int tot = std::abs(a-b);
+        return (tot <= bpm_tolerance);
+    // if anything doesnt fit - return false
+    }
+    return false; 
 }
 
 /**
  * TODO: Implement sync_bpm method
  * @param track: Track to synchronize with active deck
- */
+ */ //EYAL- sync bpm
 void MixingEngineService::sync_bpm(const PointerWrapper<AudioTrack>& track) const {
-    // Your implementation here
+    if (decks[active_deck] == nullptr || !track){
+        return;
+    }
+    int original_bpm = track->get_bpm();
+    int active_bpm = decks[active_deck]->get_bpm();
+    int new_bpm = (original_bpm+active_bpm) / 2 ; //????int
+    track->set_bpm(new_bpm);
+    std::cout << "[Sync BPM] syncing BPM from " << original_bpm << "to " << new_bpm << "\n";
 }

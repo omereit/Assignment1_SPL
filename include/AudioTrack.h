@@ -27,6 +27,11 @@ protected:
     size_t waveform_size;   // Size of the waveform array
 
 public:
+    // the func which we will use in sync_tracks (phase 4)
+    void set_bpm (int new_bpm){
+        bpm = new_bpm;
+    }
+
     /**
      * Constructor - initializes basic track information
      * Students should call this from derived class constructors
